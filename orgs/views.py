@@ -50,6 +50,15 @@ class UserSerializer(serializers.ModelSerializer):
         check_limit(org, "users", User.objects.filter(organisation=org).count())
         return User.objects.create_user(organisation=org, password=pw, **data)
 
+    def update(self, instance, data):
+        pw = data.pop("password", None)
+        for k, v in data.items():
+            setattr(instance, k, v)
+        if pw:
+            instance.set_password(pw)
+        instance.save()
+        return instance
+
 
 class OrgScoped:
     """Restrict every query to the signed-in user's organisation."""

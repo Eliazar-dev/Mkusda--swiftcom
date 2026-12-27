@@ -66,6 +66,23 @@ class VerifyView(APIView):
         return Response({"access": str(refresh.access_token), "refresh": str(refresh), "user": profile(user)})
 
 
+class ChangePasswordIn(serializers.Serializer):
+    current_password = serializers.CharField()
+    new_password = serializers.CharField(min_length=8)
+
+
+class ChangePasswordView(APIView):
+    def post(self, request):
+        s = ChangePasswordIn(data=request.data)
+        s.is_valid(raise_exception=True)
+        u = request.user
+        if not u.check_password(s.validated_data["current_password"]):
+            return Response({"detail": "Your current password is wrong."}, status=400)
+        u.set_password(s.validated_data["new_password"])
+        u.save(update_fields=["password"])
+        return Response({"detail": "Password changed."})
+
+
 class MeView(APIView):
     def get(self, request):
         return Response(profile(request.user))

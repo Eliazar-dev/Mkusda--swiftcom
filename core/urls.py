@@ -2,7 +2,7 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from accounts.views import LoginView, MeView, VerifyView
+from accounts.views import ChangePasswordView, LoginView, MeView, VerifyView
 from orgs.views import OrgView, PositionViewSet, UnitViewSet, UserViewSet
 from core.platform import PlatformOrgViewSet
 from core.views import health
@@ -24,6 +24,7 @@ urlpatterns = [
     path("auth/login/", LoginView.as_view()),
     path("auth/verify/", VerifyView.as_view()),
     path("auth/refresh/", TokenRefreshView.as_view()),
+    path("auth/change-password/", ChangePasswordView.as_view()),
     path("me/", MeView.as_view()),
     path("org/", OrgView.as_view()),
     path("verify/<path:reference>/", VerifyLetterView.as_view()),
