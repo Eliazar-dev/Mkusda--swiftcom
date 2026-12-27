@@ -41,10 +41,13 @@ class LoginView(APIView):
     def post(self, request):
         s = LoginIn(data=request.data)
         s.is_valid(raise_exception=True)
-        challenge = services.start_login(**s.validated_data)
+        user, challenge = services.start_login(**s.validated_data)
         # Same answer for a wrong user or a wrong password, so nobody can probe accounts.
-        if not challenge:
+        if not user:
             return Response({"detail": "Check your details and try again."}, status=400)
+        if challenge is None:  # password-only email: sign straight in
+            refresh = RefreshToken.for_user(user)
+            return Response({"access": str(refresh.access_token), "refresh": str(refresh), "user": profile(user)})
         return Response({"challenge_id": challenge.id, "detail": "We sent you a 6-digit code."})
 
 

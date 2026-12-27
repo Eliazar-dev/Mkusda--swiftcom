@@ -26,15 +26,18 @@ def find_user(identifier):
 
 
 def start_login(identifier, password):
-    """Step 1: check the password and send a 6-digit code. Returns the challenge or None."""
+    """Step 1: check the password, then send a 6-digit code.
+    Returns (user, challenge); challenge is None for PASSWORD_ONLY_EMAILS (no code needed)."""
     user = find_user(identifier)
     if not user or not user.is_active or not user.check_password(password):
-        return None
+        return None, None
+    if user.email.lower() in settings.PASSWORD_ONLY_EMAILS:
+        return user, None
     code = f"{secrets.randbelow(10 ** 6):06d}"
     challenge = LoginCode.objects.create(
         user=user, code_hash=_hash(code), expires_at=timezone.now() + CODE_TTL)
     send_to_user(user, "Your sign-in code", f"Your code is {code}. It expires in 5 minutes.")
-    return challenge
+    return user, challenge
 
 
 def verify_code(challenge_id, code):

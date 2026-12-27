@@ -16,6 +16,7 @@ def env_list(name, default=""):
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
 DEBUG = os.environ.get("DEBUG", "0") == "1"
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,.vercel.app")
+PASSWORD_ONLY_EMAILS = [e.lower() for e in env_list("PASSWORD_ONLY_EMAILS")]
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 CORS_ALLOWED_ORIGINS = env_list("FRONTEND_ORIGINS", "http://localhost:3000")
 
