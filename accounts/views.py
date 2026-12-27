@@ -19,6 +19,7 @@ def profile(user):
         "id": user.id, "email": user.email, "full_name": user.full_name,
         "organisation": {"id": org.id, "name": org.display_name or org.name, "logo_url": org.logo_url, "plan": org.plan, "status": org.status, "powered_by": "Swiftcom"} if org else None,
         "positions": positions, "roles": sorted({p["role"] for p in positions}),
+        "is_platform_admin": user.is_superuser,
     }
 
 
